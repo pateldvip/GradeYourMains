@@ -71,6 +71,7 @@ async function loadProfile() {
   currentRole = data.role;
   $('userLabel').textContent = `${data.display_name || currentUser.email} · ${currentRole}`;
   $('reviewQueueBtn').hidden = !['evaluator', 'admin'].includes(currentRole);
+  $('reviewQueueBtn').textContent = currentRole === 'admin' ? 'All uploads' : 'Review queue';
 }
 async function activateUser(user) {
   currentUser = user;
@@ -181,10 +182,39 @@ async function showReviewQueue() {
   $('workspace').hidden = true;
   $('historyView').hidden = true;
   $('staffView').hidden = false;
-  $('crumbTitle').textContent = 'Evaluator queue';
+  const isAdmin = currentRole === 'admin';
+  $('crumbTitle').textContent = isAdmin ? 'All uploads' : 'Evaluator queue';
   const panel = $('staffView');
-  panel.replaceChildren(node('div', 'card-title', 'Submissions for review'), node('div', 'card-desc', 'Student answers with substantive edits after OCR.'));
+  panel.replaceChildren(
+    node('div', 'card-title', isAdmin ? 'All student uploads' : 'Submissions for review'),
+    node('div', 'card-desc', isAdmin ? 'Master access to every student answer and original upload.' : 'Student answers with substantive edits after OCR.'),
+  );
   panel.append(node('div', 'empty-state', 'Loading review queue…'));
+  if (isAdmin) {
+    const { data, error } = await client.from('answers')
+      .select('id,file_name,question_context,student_text,ocr_text,file_path,status,created_at')
+      .order('created_at', { ascending: false });
+    panel.querySelector('.empty-state')?.remove();
+    if (error) { panel.append(node('div', 'empty-state', error.message)); return; }
+    if (!data.length) { panel.append(node('div', 'empty-state', 'No student uploads yet.')); return; }
+    data.forEach(answer => {
+      const item = node('article', 'staff-item');
+      item.append(node('div', 'card-title', answer.question_context || answer.file_name));
+      item.append(node('div', 'history-meta', `${answer.file_name} · ${prettyStatus(answer.status)} · ${new Date(answer.created_at).toLocaleDateString()}`));
+      item.append(node('div', 'ocr-excerpt', answer.student_text || answer.ocr_text || 'No extracted text available.'));
+      const viewFile = node('a', 'text-button', 'Open original upload');
+      viewFile.href = '#';
+      viewFile.addEventListener('click', async event => {
+        event.preventDefault();
+        const { data: signed } = await client.storage.from('answer-files').createSignedUrl(answer.file_path, 300);
+        if (signed?.signedUrl) window.open(signed.signedUrl, '_blank', 'noopener');
+        else notify('Could not create a private file link.');
+      });
+      item.append(viewFile);
+      panel.append(item);
+    });
+    return;
+  }
   const { data, error } = await client.from('evaluation_reviews')
     .select('id,answer_id,queue_reason,review_status,evaluator_notes,created_at,answers!inner(id,file_name,question_context,student_text,ocr_text,file_path,student_id)')
     .in('review_status', ['pending', 'in_progress']).order('created_at', { ascending: true });
@@ -250,15 +280,47 @@ if (!config.supabaseUrl || !config.supabasePublishableKey) {
   client = createClient(config.supabaseUrl, config.supabasePublishableKey);
   $('signInBtn').addEventListener('click', async () => {
     authMessage('');
-    const { error } = await client.auth.signInWithPassword({ email: $('authEmail').value.trim(), password: $('authPassword').value });
-    if (error) authMessage(error.message, true);
+    const email = $('authEmail').value.trim();
+    const password = $('authPassword').value;
+    if (!email || !password) return authMessage('Enter your email and password.', true);
+    const button = $('signInBtn');
+    button.disabled = true;
+    try {
+      const { error } = await client.auth.signInWithPassword({ email, password });
+      if (error) authMessage(error.message, true);
+    } catch (error) {
+      authMessage(error instanceof Error ? error.message : 'Could not reach Supabase. Open this page from the local web address and try again.', true);
+    } finally {
+      button.disabled = false;
+    }
   });
   $('signUpBtn').addEventListener('click', async () => {
     authMessage('');
-    const { data, error } = await client.auth.signUp({ email: $('authEmail').value.trim(), password: $('authPassword').value, options: { data: { display_name: $('authEmail').value.trim().split('@')[0] } } });
-    if (error) authMessage(error.message, true);
-    else if (!data.session) authMessage('Account created. Check your email to confirm it, then sign in.');
-    else authMessage('Account created.');
+    const email = $('authEmail').value.trim();
+    const password = $('authPassword').value;
+    if (!email || !password) return authMessage('Enter your email and choose a password.', true);
+    if (password.length < 6) return authMessage('Use a password with at least 6 characters.', true);
+    const button = $('signUpBtn');
+    button.disabled = true;
+    button.textContent = 'Creating account…';
+    try {
+      const { data, error } = await client.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { display_name: email.split('@')[0] },
+        },
+      });
+      if (error) authMessage(error.message, true);
+      else if (data.user?.identities?.length === 0) authMessage('An account with this email already exists. Sign in instead.', true);
+      else if (!data.session) authMessage('Account created. Check your email to confirm it, then return here and sign in.');
+      else authMessage('Account created. You are signed in.');
+    } catch (error) {
+      authMessage(error instanceof Error ? error.message : 'Could not reach Supabase. Open this page from the local web address and try again.', true);
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Create student account';
+    }
   });
   client.auth.onAuthStateChange((_event, session) => { setTimeout(() => { void activateUser(session?.user ?? null); }, 0); });
   client.auth.getSession().then(({ data }) => activateUser(data.session?.user ?? null));
@@ -280,4 +342,5 @@ $('backToUploadBtn').addEventListener('click', showUpload);
 $('newAnswerBtn').addEventListener('click', showUpload);
 $('myAnswersBtn').addEventListener('click', showHistory);
 $('reviewQueueBtn').addEventListener('click', showReviewQueue);
+
 
