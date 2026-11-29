@@ -1,31 +1,26 @@
-# Answerfolio backend setup
+# Answerfolio setup
 
-This project uses Supabase Auth, Postgres, and a private Storage bucket. Google Cloud Vision handles first-pass OCR for image files. Uploaded PDFs are retained privately, but PDF OCR is not enabled in this first implementation.
+## Connected Supabase project
 
-## 1. Create and link Supabase
+The website is configured for the Supabase project `GradeYourMains` in the Mumbai region. The database schema, row-level access rules, private `answer-files` Storage bucket, and Edge Functions are already deployed. The browser uses the project's publishable key from `config.js`; this key is designed for public browser use, while access is limited by database policies.
 
-1. Create a Supabase project and install the Supabase CLI.
-2. From this folder, run `supabase login` and `supabase link --project-ref YOUR_PROJECT_REF`.
-3. Run `supabase db push` to create the tables, access policies, and private `answer-files` bucket.
-4. Copy `config.example.js` to `config.js` and fill in the Project URL and publishable (or legacy anon) key from the Supabase API settings. The browser key is intended to be public; table and storage access are restricted by RLS.
+## Enable image OCR
 
-## 2. Configure OCR and deploy functions
+OCR needs a Google Cloud Vision API key. Create the key in Google Cloud, enable the Vision API, and restrict the key to that API. Add it in the Supabase Dashboard under **Project Settings → Edge Functions → Secrets** using the name:
 
-Enable the Google Cloud Vision API in a Google Cloud project, create an API key, and restrict it to the Vision API. Then set the function secret and deploy:
-
-```sh
-supabase secrets set GOOGLE_CLOUD_VISION_API_KEY=YOUR_RESTRICTED_KEY
-supabase functions deploy process-answer
-supabase functions deploy save-answer-edit
+```text
+GOOGLE_CLOUD_VISION_API_KEY
 ```
 
-Supabase injects its project URL, anon key, and service role key into Edge Functions. The service role key is used only inside the functions and must never be added to `config.js` or browser code.
+Keep this key in Supabase secrets. Never add it to `config.js`, the website, or GitHub. Once saved, the `process-answer` function can read it without being redeployed.
 
-## 3. Run the site
+The current OCR flow processes image uploads. PDFs can be uploaded and stored privately, but PDF OCR has not been implemented yet.
 
-Serve this folder over HTTP (for example, `python -m http.server 8000`) and open `http://localhost:8000`. Direct `file://` pages may block browser module loading.
+## Run the website
 
-Students can create their own accounts. New accounts receive the `student` role. To add an evaluator or admin, use the Supabase SQL editor as the project owner:
+Serve this folder over HTTP (for example, `python -m http.server 8000`) and open `http://localhost:8000`. Opening the page directly as a `file://` URL may block browser module loading.
+
+Students can create accounts. New accounts receive the `student` role. To promote a signed-up account to evaluator or admin, run this in the Supabase SQL Editor using that user's Auth UUID:
 
 ```sql
 update public.profiles set role = 'evaluator' where id = 'AUTH_USER_UUID';
@@ -35,8 +30,7 @@ update public.profiles set role = 'admin' where id = 'AUTH_USER_UUID';
 
 ## Current edit review rule
 
-OCR text is saved as the initial student draft. The student can edit it on the next screen. The first-pass queue flag compares normalized word counts and flags larger changes (at least 3 word changes and 8% of the OCR word count). This is triage for human review, not a semantic judgment about whether the answer's meaning changed. Each saved edit is kept in revision history. Staff can see flagged answers and record review notes.
+OCR text is saved as the initial student draft. The student can correct it on the next screen. Larger edits are sent to the human review queue when at least 3 words and 8% of the OCR word count change. This is a simple triage rule, not a semantic judgment. Each saved version is kept in revision history.
 
-## Before real student use
+Automatic answer scoring, diagram analysis, ideal answers, and PDF OCR are future work. Before real student use, test OCR on representative handwriting, set up Auth email verification and redirect URLs, add rate limits and monitoring, and decide an approved privacy and retention policy for uploaded answers.
 
-OCR quality should be measured on representative handwriting and scan quality. Add rate limits and production monitoring, configure Auth email verification and allowed redirect URLs, and consider an institution-approved privacy/retention policy for answer images. Evaluation scores and model answers are not implemented yet.

@@ -16,12 +16,11 @@ PDFs can be uploaded and stored, but PDF OCR is not enabled yet. Automatic answe
 
 ## Get started
 
-1. Create a Supabase project and install the Supabase CLI.
-2. Follow [SETUP.md](SETUP.md) to apply the database migration, configure project values, add the Vision API key as a backend secret, and deploy the Edge Functions.
-3. Serve this folder over HTTP and open the local website. Do not open it directly as a `file://` page.
+The website is connected to its Supabase project. Add the Google Cloud Vision key as a Supabase secret as described in [SETUP.md](SETUP.md), then serve this folder over HTTP and open the site. Do not open it directly as a `file://` page.
 
 The Supabase public key belongs in the browser config. Never put the Supabase service-role key or Google Vision key in frontend files.
 
 ## Understand the architecture
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for flow diagrams, API call explanations, and the reasons behind the current technology choices.
+

@@ -242,12 +242,12 @@ function setFile(file) {
   $('submitBtn').disabled = false;
 }
 
-if (!config.supabaseUrl || !config.supabaseAnonKey) {
+if (!config.supabaseUrl || !config.supabasePublishableKey) {
   authMessage('Add your Supabase URL and public key to config.js, then reload this page.', true);
   $('signInBtn').disabled = true;
   $('signUpBtn').disabled = true;
 } else {
-  client = createClient(config.supabaseUrl, config.supabaseAnonKey);
+  client = createClient(config.supabaseUrl, config.supabasePublishableKey);
   $('signInBtn').addEventListener('click', async () => {
     authMessage('');
     const { error } = await client.auth.signInWithPassword({ email: $('authEmail').value.trim(), password: $('authPassword').value });
@@ -280,3 +280,4 @@ $('backToUploadBtn').addEventListener('click', showUpload);
 $('newAnswerBtn').addEventListener('click', showUpload);
 $('myAnswersBtn').addEventListener('click', showHistory);
 $('reviewQueueBtn').addEventListener('click', showReviewQueue);
+
