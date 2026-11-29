@@ -20,6 +20,23 @@ function authMessage(message, isError = false) {
   $('authMessage').textContent = message;
   $('authMessage').style.color = isError ? '#a45d4d' : '#7b8675';
 }
+document.querySelectorAll('[data-password-target]').forEach(toggle => {
+  toggle.addEventListener('click', () => {
+    const input = $(toggle.dataset.passwordTarget);
+    const showingPassword = input.type === 'password';
+    input.type = showingPassword ? 'text' : 'password';
+    toggle.textContent = showingPassword ? 'Hide' : 'Show';
+    toggle.setAttribute('aria-label', `${showingPassword ? 'Hide' : 'Show'} password`);
+    toggle.setAttribute('aria-pressed', String(showingPassword));
+  });
+});
+$('signupForm').addEventListener('reset', () => {
+  $('signupPassword').type = 'password';
+  const toggle = document.querySelector('[data-password-target="signupPassword"]');
+  toggle.textContent = 'Show';
+  toggle.setAttribute('aria-label', 'Show password');
+  toggle.setAttribute('aria-pressed', 'false');
+});
 function setAuthed(yes) {
   $('authCard').hidden = yes;
   $('appSection').hidden = !yes;
@@ -327,7 +344,7 @@ if (!config.supabaseUrl || !config.supabasePublishableKey) {
       });
       if (error) setSignupMessage(error.message, true);
       else if (data.user?.identities?.length === 0) setSignupMessage('An account with this email already exists. Close this window and sign in instead.', true);
-      else if (!data.session) setSignupMessage('Account created. Check your email to confirm it, then close this window and sign in.');
+      else if (!data.session) setSignupMessage('Account created, but email confirmation is still enabled. In Supabase, turn off Confirm email under Authentication → Providers → Email, then sign in.', true);
       else {
         $('signupDialog').close();
         authMessage('Account created. You are signed in.');
@@ -359,5 +376,4 @@ $('backToUploadBtn').addEventListener('click', showUpload);
 $('newAnswerBtn').addEventListener('click', showUpload);
 $('myAnswersBtn').addEventListener('click', showHistory);
 $('reviewQueueBtn').addEventListener('click', showReviewQueue);
-
 

@@ -47,7 +47,6 @@ const server = http.createServer((request, response) => {
 });
 
 server.listen(port, host, () => {
-  console.log(`GradeYourMains is ready at http://${host}:${port}`);
+  console.log(`GradeYourMains is ready at http://127.0.0.1:${port}`);
   console.log('Press Ctrl+C to stop the local website.');
 });
-

@@ -112,6 +112,12 @@
     .signup-form label { color:#697267;font-size:11px;font-weight:700; }
     .signup-form input { display:block;width:100%;margin-top:7px;border:1px solid #e4e7df;border-radius:7px;padding:11px 12px;font:12px 'DM Sans',sans-serif;outline:none; }
     .signup-form input:focus { border-color:#91a688;box-shadow:0 0 0 3px #eaf0e5; }
+    .password-field { display:flex;align-items:stretch;gap:7px;margin-top:7px; }
+    .password-field input { flex:1;min-width:0;margin-top:0; }
+    .password-toggle { flex:0 0 auto;margin-top:0;padding:0 12px;border:1px solid #e4e7df;border-radius:7px;background:#fff;color:#596456;font:600 11px 'DM Sans',sans-serif;cursor:pointer; }
+    .password-toggle:hover { background:#f4f6f1; }
+    .file-protocol-notice { display:none;max-width:680px;margin:16px auto;padding:13px 16px;border:1px solid #ddc98d;border-radius:9px;background:#fff9e8;color:#655322;font-size:12px;line-height:1.6; }
+    .file-protocol-notice.visible { display:block; }
     .signup-hint { color:#92978f;font-size:10px;line-height:1.5;margin:0; }
     .signup-message { min-height:18px;color:#7b8675;font-size:11px;line-height:1.5;margin:0; }
     .signup-actions { display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:5px; }
@@ -159,7 +165,7 @@
         <p class="intro">Upload a handwritten answer or a PDF of your response. We’ll keep it organized here, with evaluation and model answers coming soon.</p>
         <section id="authCard" class="upload-card auth-card">
           <div class="card-title">Sign in to your workspace</div><div class="card-desc">Create an account or sign in to submit and review answers.</div>
-          <div class="auth-fields"><label>Email<input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" /></label><label>Password<input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" /></label></div>
+          <div class="auth-fields"><label>Email<input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" /></label><label>Password<div class="password-field"><input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" /><button class="password-toggle" type="button" data-password-target="authPassword" aria-label="Show password" aria-pressed="false">Show</button></div></label></div>
           <div class="auth-actions"><button id="signInBtn" class="submit" type="button">Sign in</button><button id="signUpBtn" class="text-button" type="button">Create student account</button></div>
           <div id="authMessage" class="auth-message" role="status"></div>
         </section>
@@ -168,7 +174,7 @@
             <div><h2 id="signupTitle">Create a student account</h2><div class="card-desc">Your name and email identify your profile.</div></div>
             <label for="signupStudentName">Student name<input id="signupStudentName" name="student_name" type="text" autocomplete="name" maxlength="120" required placeholder="Your name" /></label>
             <label for="signupEmail">Email address<input id="signupEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com" /></label>
-            <label for="signupPassword">Password<input id="signupPassword" name="password" type="password" autocomplete="new-password" minlength="6" required placeholder="At least 6 characters" /></label>
+            <label for="signupPassword">Password<div class="password-field"><input id="signupPassword" name="password" type="password" autocomplete="new-password" minlength="6" required placeholder="At least 6 characters" /><button class="password-toggle" type="button" data-password-target="signupPassword" aria-label="Show password" aria-pressed="false">Show</button></div></label>
             <p class="signup-hint">Supabase securely handles your password. It is never saved in your student profile.</p>
             <p id="signupMessage" class="signup-message" role="status" aria-live="polite"></p>
             <div class="signup-actions"><button id="closeSignupBtn" class="text-button" type="button">Cancel</button><button id="submitSignupBtn" class="submit" type="submit">Create account</button></div>
@@ -213,9 +219,10 @@
       </div>
     </main>
   </div>
+  <div id="fileProtocolNotice" class="file-protocol-notice" role="status">This page was opened as a file. Sign-in and account creation need the website server. Start the server from the project folder, then open <strong>http://127.0.0.1:8000</strong>.</div>
+  <script>if (location.protocol === 'file:') document.getElementById('fileProtocolNotice').classList.add('visible');</script>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="config.js"></script>
   <script type="module" src="app.js"></script>
 </body>
 </html>
-
