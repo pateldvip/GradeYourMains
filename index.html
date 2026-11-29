@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f7f6f2" />
+  <title>Answerfolio — UPSC Mains practice</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+    :root { --paper:#f7f6f2; --ink:#202720; --muted:#777e75; --line:#e6e7df; --green:#315b43; --lime:#d9ed88; --white:#fff; --serif:Georgia,'Times New Roman',serif; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:'DM Sans',sans-serif; }
+    button { font:inherit; cursor:pointer; }
+    .shell { min-height:100vh; display:grid; grid-template-columns:246px minmax(0,1fr); }
+    .sidebar { border-right:1px solid var(--line); padding:26px 18px 22px; display:flex; flex-direction:column; background:#f9f8f5; }
+    .brand { display:flex; align-items:center; gap:11px; padding:2px 10px 37px; font:800 18px Manrope,sans-serif; letter-spacing:-.7px; }
+    .brand-mark { display:grid; place-items:center; width:31px; height:31px; border-radius:10px; background:var(--green); color:#eff3d9; font:700 15px var(--serif); }
+    .section-label { color:#9b9f96; font-size:10px; font-weight:700; letter-spacing:1.3px; padding:0 12px 11px; }
+    .nav { display:grid; gap:4px; }
+    .nav-item { border:0; background:transparent; color:#777e75; text-align:left; display:flex; align-items:center; gap:12px; padding:11px 12px; border-radius:9px; font-size:13px; font-weight:500; }
+    .nav-item.active { background:#e9eee5; color:var(--green); font-weight:700; }
+    .nav-item svg { width:17px;height:17px; stroke:currentColor; fill:none; stroke-width:1.7; }
+    .side-bottom { margin-top:auto; }
+    .plan-card { background:#eef0e7; border-radius:12px; padding:15px; margin:15px 3px 19px; }
+    .plan-card strong { display:block; font-size:12px; margin-bottom:6px; }
+    .plan-card p { font-size:11px; line-height:1.55; color:#737a70; margin:0 0 12px; }
+    .plan-card button { border:0; background:var(--green); color:#fff; padding:8px 11px; border-radius:6px; font-size:10px; font-weight:700; }
+    .profile { border-top:1px solid var(--line); padding:17px 8px 0; display:flex; align-items:center; gap:10px; }
+    .avatar { width:33px;height:33px;border-radius:50%; background:#ded2c1; display:grid;place-items:center;font:600 11px Manrope;color:#514638; }
+    .profile-name { font-size:11px;font-weight:700; }
+    .profile-sub { color:#92978f;font-size:10px;margin-top:3px; }
+    main { min-width:0; }
+    .topbar { height:70px; padding:0 5.3%; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); }
+    .crumb { color:#92978f;font-size:12px; }.crumb b { color:#313a32;font-weight:600; }
+    .top-actions { display:flex; align-items:center; gap:18px; color:#747c73; }
+    .icon-button { display:grid;place-items:center;width:33px;height:33px;border:1px solid var(--line);border-radius:50%;background:transparent;color:#667064; }
+    .icon-button svg { width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8; }
+    .page { max-width:1120px; margin:0 auto; padding:44px 5.3% 70px; }
+    .eyebrow { display:flex; align-items:center; gap:8px; color:var(--green); font-size:10px; letter-spacing:1.35px; font-weight:700; text-transform:uppercase; }
+    .eyebrow-dot { width:6px;height:6px;border-radius:50%;background:#86a765; }
+    h1 { font:600 clamp(34px,4vw,49px)/1.12 var(--serif); letter-spacing:-1.6px; margin:15px 0 12px; }
+    .intro { font-size:14px;line-height:1.65;color:#7d837a;margin:0;max-width:540px; }
+    .workspace { display:grid;grid-template-columns:minmax(0,1.53fr) minmax(265px,.82fr);gap:25px;margin-top:34px;align-items:start; }
+    .upload-card,.side-card { background:var(--white);border:1px solid #e9eae4;border-radius:13px; }
+    .upload-card { padding:24px 25px 22px; }
+    .card-head { display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:18px; }
+    .card-title { font:700 15px Manrope,sans-serif;letter-spacing:-.3px; }
+    .card-desc { color:#92978f;font-size:11px;margin-top:5px; }
+    .step { font-size:10px;color:#888f84;border:1px solid var(--line);padding:6px 9px;border-radius:20px;white-space:nowrap; }
+    .dropzone { min-height:208px;border:1px dashed #cbd2c5;border-radius:10px;background:#fbfcf9;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;transition:.2s;outline:none; }
+    .dropzone.dragover { background:#f1f6e8;border-color:#668b55;box-shadow:inset 0 0 0 1px #668b55; }
+    .upload-icon { display:grid;place-items:center;width:43px;height:43px;border-radius:13px;background:#edf2e8;color:var(--green);margin-bottom:12px; }
+    .upload-icon svg { width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.65; }
+    .drop-title { font-size:13px;font-weight:700; }
+    .drop-copy { font-size:11px;color:#969b93;margin-top:6px; }
+    .browse { border:0;background:var(--green);color:white;padding:9px 16px;border-radius:6px;font-size:11px;font-weight:700;margin-top:15px; }
+    .formats { font-size:10px;color:#a2a69f;margin-top:12px; }
+    #fileInput { display:none; }
+    .file-row { display:none;align-items:center;gap:11px;margin-top:14px;border:1px solid var(--line);background:#fbfcf9;border-radius:8px;padding:11px 12px; }
+    .file-row.visible { display:flex; }
+    .file-badge { width:33px;height:36px;display:grid;place-items:center;background:#f3eee7;color:#9b6544;border-radius:6px;font-size:9px;font-weight:800; }
+    .file-info { min-width:0;flex:1; }.file-name { font-size:11px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }.file-size { margin-top:4px;font-size:10px;color:#969b93; }
+    .remove-file { border:0;background:transparent;color:#969b93;font-size:19px;line-height:1;padding:3px 5px; }
+    .divider { height:1px;background:#eff0eb;margin:21px 0 17px; }
+    .prompt-row { display:flex;justify-content:space-between;align-items:center;margin-bottom:10px; }
+    .field-label { font-size:11px;font-weight:700; }.optional { color:#a2a69f;font-size:10px;font-weight:400;margin-left:3px; }
+    .word-count { font-size:10px;color:#a2a69f; }
+    textarea { width:100%;resize:vertical;min-height:78px;border:1px solid #e9eae4;border-radius:7px;padding:12px;font:12px 'DM Sans',sans-serif;color:var(--ink);outline:none; }
+    textarea:focus { border-color:#91a688;box-shadow:0 0 0 3px #eaf0e5; }
+    textarea::placeholder { color:#b0b4ad; }
+    .actions { display:flex;justify-content:space-between;align-items:center;margin-top:19px;gap:12px; }
+    .privacy { display:flex;align-items:center;gap:6px;font-size:10px;color:#969b93; }.privacy svg { width:13px;height:13px;stroke:#82927c;fill:none;stroke-width:1.7; }
+    .submit { display:flex;align-items:center;gap:9px;border:0;border-radius:7px;background:var(--green);color:white;padding:12px 17px;font-size:11px;font-weight:700;transition:.18s; }
+    .submit:hover,.browse:hover { background:#244731; }.submit:disabled { opacity:.5;cursor:not-allowed; }
+    .submit svg { width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2; }
+    .right-col { display:grid;gap:14px; }
+    .side-card { padding:19px 19px 17px; }
+    .side-heading { display:flex;align-items:center;gap:10px;margin-bottom:11px; }
+    .side-icon { width:31px;height:31px;border-radius:9px;display:grid;place-items:center;background:#f0f2e9;color:#64805c; }
+    .side-icon svg { width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7; }
+    .side-heading strong { font:700 12px Manrope,sans-serif; }
+    .coming { margin-left:auto;border-radius:4px;background:#f2f1ec;color:#8e938a;padding:4px 6px;font-size:8px;text-transform:uppercase;letter-spacing:.55px;font-weight:700; }
+    .side-card p { font-size:11px;line-height:1.6;color:#858b82;margin:0; }
+    .feature-list { display:grid;gap:9px;margin-top:14px; }
+    .feature { display:flex;gap:8px;align-items:center;color:#697267;font-size:10px; }
+    .check { color:#8ca17d;font-size:13px; }
+    .steps-card { background:#e9eee5;border:0; }
+    .steps-card .side-icon { background:#dae4d5; }
+    .steps-card p { color:#737c70; }
+    .mini-step { display:flex;gap:10px;align-items:center;margin-top:13px; }
+    .step-num { width:21px;height:21px;border:1px solid #c8d4c2;border-radius:50%;display:grid;place-items:center;color:#55734f;font-size:9px;font-weight:700; }
+    .step-text { color:#566253;font-size:10px; }
+    .note { margin-top:24px;display:flex;gap:9px;align-items:flex-start;color:#989d95;font-size:10px;line-height:1.55;max-width:510px; }
+    .note svg { width:14px;height:14px;flex:none;stroke:#9ca696;fill:none;stroke-width:1.8; }
+    .toast { position:fixed;bottom:24px;left:50%;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#26372b;color:white;padding:11px 17px;border-radius:8px;font-size:12px;box-shadow:0 8px 24px #1c2d2230;transition:.22s;z-index:4; }
+    .toast.show { opacity:1;transform:translate(-50%,0); }
+    [hidden] { display:none !important; }
+    .auth-card { max-width:580px;margin-top:30px; }
+    .auth-fields { display:grid;gap:13px;margin-top:23px; }
+    .auth-fields label { color:#697267;font-size:11px;font-weight:700; }
+    .auth-fields input { display:block;width:100%;margin-top:7px;border:1px solid #e4e7df;border-radius:7px;padding:11px 12px;font:12px 'DM Sans',sans-serif;outline:none; }
+    .auth-fields input:focus { border-color:#91a688;box-shadow:0 0 0 3px #eaf0e5; }
+    .auth-actions,.review-actions { display:flex;align-items:center;gap:14px;margin-top:18px; }
+    .auth-actions .submit,.review-actions .submit { margin-left:auto; }
+    .text-button { background:transparent;border:0;color:var(--green);font-size:11px;font-weight:700;padding:9px 5px; }
+    .auth-message { min-height:18px;margin-top:13px;color:#7b8675;font-size:11px; }
+    .toolbar { display:flex;align-items:center;gap:14px;margin:0 0 18px; }
+    .toolbar .submit { padding:10px 13px; }
+    .history-view { display:grid;gap:10px;margin-bottom:20px; }
+    .history-item { border:1px solid var(--line);background:white;border-radius:9px;padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer; }
+    .history-item:hover { border-color:#b9c8b2; }
+    .history-main { min-width:0;flex:1; }.history-title { font-size:12px;font-weight:700; }.history-meta { color:#91978e;font-size:10px;margin-top:5px; }
+    .status-pill { background:#edf2e8;color:#5c7656;border-radius:20px;padding:5px 8px;font-size:9px;font-weight:700; }
+    .status-pill.review { background:#fff2dc;color:#957038; }
+    .review-warning { background:#fff6e8;color:#876b39;border:1px solid #f1e3c5;border-radius:7px;padding:10px 11px;font-size:10px;line-height:1.5;margin:0 0 13px; }
+    .answer-text { min-height:270px;margin-top:9px;line-height:1.65; }
+    .staff-view { margin-bottom:18px; }
+    .staff-item { border-top:1px solid #eff0eb;padding:16px 0; }
+    .staff-item:first-of-type { border-top:0; }
+    .staff-item textarea { margin-top:9px;min-height:70px; }
+    .staff-item .submit { margin-top:9px;padding:9px 12px; }
+    .ocr-excerpt { margin:10px 0 5px;padding:10px 12px;background:#f9faf7;border:1px solid #eff0eb;border-radius:7px;font-size:11px;line-height:1.6;white-space:pre-wrap;max-height:180px;overflow:auto;color:#626b60; }
+    .empty-state { color:#8c9389;font-size:12px;padding:16px 0; }
+    @media(max-width:900px) { .shell{grid-template-columns:205px minmax(0,1fr)}.workspace{grid-template-columns:1fr}.right-col{grid-template-columns:1fr 1fr}.page{padding-left:4%;padding-right:4%}.topbar{padding:0 4%} }
+    @media(max-width:650px) { .shell{grid-template-columns:1fr}.sidebar{display:none}.topbar{height:58px}.page{padding:32px 20px 50px}h1{font-size:38px}.workspace{margin-top:25px}.upload-card{padding:19px 16px}.right-col{grid-template-columns:1fr}.dropzone{min-height:190px}.privacy{font-size:9px}.submit{padding:11px 12px} }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">A</span> answerfolio</div>
+      <div class="section-label">WORKSPACE</div>
+      <nav class="nav" aria-label="Main navigation">
+        <button class="nav-item active" type="button"><svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H20v15H5.5A1.5 1.5 0 0 0 4 20.5z"/><path d="M4 5.5v15M8 8h8M8 12h7"/></svg>My answers</button>
+        <button class="nav-item" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg>Practice sets</button>
+        <button class="nav-item" type="button"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/></svg>Progress</button>
+      </nav>
+      <div class="side-bottom">
+        <div class="plan-card"><strong>Your preparation, in one place</strong><p>Keep your practice organized and build a clearer picture of your progress.</p><button type="button">Explore workspace</button></div>
+        <div class="profile"><div class="avatar">AS</div><div><div class="profile-name">Aspirant</div><div class="profile-sub">UPSC Mains 2026</div></div></div>
+      </div>
+    </aside>
+    <main>
+      <header class="topbar"><div class="crumb">My answers <span> / </span> <b id="crumbTitle">New submission</b></div><div class="top-actions"><span id="userLabel" class="crumb"></span><button id="signOutBtn" class="icon-button" type="button" aria-label="Sign out" title="Sign out" hidden><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg></button></div></header>
+      <div class="page">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> UPSC MAINS PRACTICE</div>
+        <h1>Your answer,<br />ready for its next step.</h1>
+        <p class="intro">Upload a handwritten answer or a PDF of your response. We’ll keep it organized here, with evaluation and model answers coming soon.</p>
+        <section id="authCard" class="upload-card auth-card">
+          <div class="card-title">Sign in to your workspace</div><div class="card-desc">Create an account or sign in to submit and review answers.</div>
+          <div class="auth-fields"><label>Email<input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" /></label><label>Password<input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 8 characters" /></label></div>
+          <div class="auth-actions"><button id="signInBtn" class="submit" type="button">Sign in</button><button id="signUpBtn" class="text-button" type="button">Create student account</button></div>
+          <div id="authMessage" class="auth-message" role="status"></div>
+        </section>
+        <div id="appSection" hidden>
+        <div class="toolbar"><button id="newAnswerBtn" class="submit" type="button">＋ New answer</button><button id="myAnswersBtn" class="text-button" type="button">My answers</button><button id="reviewQueueBtn" class="text-button" type="button" hidden>Evaluator queue</button></div>
+        <div id="historyView" class="history-view" hidden></div>
+        <div class="workspace" id="workspace">
+          <section class="upload-card" id="uploadCard" aria-labelledby="upload-heading">
+            <div class="card-head"><div><div class="card-title" id="upload-heading">Submit an answer</div><div class="card-desc">Add a scan or document of your mains response.</div></div><span class="step">STEP 01 / 03</span></div>
+            <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Choose an image or PDF to upload">
+              <div class="upload-icon"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg></div>
+              <div class="drop-title">Drop your answer here</div>
+              <div class="drop-copy">or choose a file from your device</div>
+              <button class="browse" id="browseBtn" type="button">Browse files</button>
+              <div class="formats">JPG, PNG or PDF · up to 20 MB</div>
+            </div>
+            <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf" />
+            <div class="file-row" id="fileRow"><div class="file-badge" id="fileBadge">PDF</div><div class="file-info"><div class="file-name" id="fileName"></div><div class="file-size" id="fileSize"></div></div><button class="remove-file" id="removeFile" type="button" aria-label="Remove selected file">×</button></div>
+            <div class="divider"></div>
+            <div class="prompt-row"><label class="field-label" for="question">Question or context <span class="optional">(optional)</span></label><span class="word-count" id="wordCount">0 / 500</span></div>
+            <textarea id="question" maxlength="500" placeholder="Add the question, paper, or any context you’d like to remember…"></textarea>
+            <div class="actions"><div class="privacy"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>Your answers stay private</div><button class="submit" id="submitBtn" type="button" disabled>Save answer <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
+          </section>
+          <section class="upload-card review-card" id="reviewCard" hidden>
+            <div class="card-head"><div><div class="card-title">Review your answer text</div><div class="card-desc" id="ocrStatus">OCR is reading your upload…</div></div><span class="step">STEP 02 / 03</span></div>
+            <div id="reviewWarning" class="review-warning" hidden></div>
+            <label class="field-label" for="answerText">Extracted answer <span class="optional">— edit any OCR mistakes</span></label>
+            <textarea id="answerText" class="answer-text" placeholder="Your extracted text will appear here…"></textarea>
+            <div class="review-actions"><button id="backToUploadBtn" class="text-button" type="button">Back</button><button id="saveEditBtn" class="submit" type="button">Save reviewed answer</button></div>
+          </section>
+          <aside class="right-col">
+            <div class="side-card"><div class="side-heading"><span class="side-icon"><svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H20v15H5.5A1.5 1.5 0 0 0 4 20.5z"/><path d="M8 8h8M8 12h6"/></svg></span><strong>Answer evaluation</strong><span class="coming">Coming soon</span></div><p>Get thoughtful feedback on structure, content, and presentation to help strengthen every answer.</p><div class="feature-list"><div class="feature"><span class="check">✓</span> Clear, actionable feedback</div><div class="feature"><span class="check">✓</span> Track your improvement over time</div></div></div>
+            <div class="side-card"><div class="side-heading"><span class="side-icon"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h17"/><path d="M7 15l4-4 3 2 6-7"/></svg></span><strong>Ideal answer</strong><span class="coming">Coming soon</span></div><p>Compare your response with a well-structured model answer and discover what you can add.</p></div>
+            <div class="side-card steps-card"><div class="side-heading"><span class="side-icon"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span><strong>A simple routine</strong></div><p>Small, consistent practice adds up.</p><div class="mini-step"><span class="step-num">1</span><span class="step-text">Upload your answer</span></div><div class="mini-step"><span class="step-num">2</span><span class="step-text">Get feedback (coming soon)</span></div><div class="mini-step"><span class="step-num">3</span><span class="step-text">Learn from a model answer</span></div></div>
+          </aside>
+        </div>
+        <section id="staffView" class="upload-card staff-view" hidden></section>
+        <div class="note"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span>For best results, use a clear, well-lit scan. Make sure every page is upright and easy to read.</span></div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="config.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

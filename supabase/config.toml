@@ -1,0 +1,7 @@
+project_id = "answerfolio"
+
+[functions.process-answer]
+verify_jwt = true
+
+[functions.save-answer-edit]
+verify_jwt = true
