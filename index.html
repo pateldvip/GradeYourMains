@@ -104,6 +104,17 @@
     .auth-actions .submit,.review-actions .submit { margin-left:auto; }
     .text-button { background:transparent;border:0;color:var(--green);font-size:11px;font-weight:700;padding:9px 5px; }
     .auth-message { min-height:18px;margin-top:13px;color:#7b8675;font-size:11px; }
+    .signup-dialog { width:min(440px,calc(100vw - 32px));padding:25px;border:1px solid #e5e8e0;border-radius:14px;background:#fff;color:var(--ink);box-shadow:0 24px 70px #17231935; }
+    .signup-dialog::backdrop { background:#17231975;backdrop-filter:blur(3px); }
+    .signup-dialog h2 { margin:0;font:700 19px Manrope,sans-serif;letter-spacing:-.4px; }
+    .signup-dialog .card-desc { margin-bottom:20px;line-height:1.6; }
+    .signup-form { display:grid;gap:13px; }
+    .signup-form label { color:#697267;font-size:11px;font-weight:700; }
+    .signup-form input { display:block;width:100%;margin-top:7px;border:1px solid #e4e7df;border-radius:7px;padding:11px 12px;font:12px 'DM Sans',sans-serif;outline:none; }
+    .signup-form input:focus { border-color:#91a688;box-shadow:0 0 0 3px #eaf0e5; }
+    .signup-hint { color:#92978f;font-size:10px;line-height:1.5;margin:0; }
+    .signup-message { min-height:18px;color:#7b8675;font-size:11px;line-height:1.5;margin:0; }
+    .signup-actions { display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:5px; }
     .toolbar { display:flex;align-items:center;gap:14px;margin:0 0 18px; }
     .toolbar .submit { padding:10px 13px; }
     .history-view { display:grid;gap:10px;margin-bottom:20px; }
@@ -152,6 +163,17 @@
           <div class="auth-actions"><button id="signInBtn" class="submit" type="button">Sign in</button><button id="signUpBtn" class="text-button" type="button">Create student account</button></div>
           <div id="authMessage" class="auth-message" role="status"></div>
         </section>
+        <dialog id="signupDialog" class="signup-dialog" aria-labelledby="signupTitle">
+          <form id="signupForm" class="signup-form">
+            <div><h2 id="signupTitle">Create a student account</h2><div class="card-desc">Your name and email identify your profile.</div></div>
+            <label for="signupStudentName">Student name<input id="signupStudentName" name="student_name" type="text" autocomplete="name" maxlength="120" required placeholder="Your name" /></label>
+            <label for="signupEmail">Email address<input id="signupEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com" /></label>
+            <label for="signupPassword">Password<input id="signupPassword" name="password" type="password" autocomplete="new-password" minlength="6" required placeholder="At least 6 characters" /></label>
+            <p class="signup-hint">Supabase securely handles your password. It is never saved in your student profile.</p>
+            <p id="signupMessage" class="signup-message" role="status" aria-live="polite"></p>
+            <div class="signup-actions"><button id="closeSignupBtn" class="text-button" type="button">Cancel</button><button id="submitSignupBtn" class="submit" type="submit">Create account</button></div>
+          </form>
+        </dialog>
         <div id="appSection" hidden>
         <div class="toolbar"><button id="newAnswerBtn" class="submit" type="button">＋ New answer</button><button id="myAnswersBtn" class="text-button" type="button">My answers</button><button id="reviewQueueBtn" class="text-button" type="button" hidden>Evaluator queue</button></div>
         <div id="historyView" class="history-view" hidden></div>

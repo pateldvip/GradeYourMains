@@ -294,13 +294,27 @@ if (!config.supabaseUrl || !config.supabasePublishableKey) {
       button.disabled = false;
     }
   });
-  $('signUpBtn').addEventListener('click', async () => {
-    authMessage('');
-    const email = $('authEmail').value.trim();
-    const password = $('authPassword').value;
-    if (!email || !password) return authMessage('Enter your email and choose a password.', true);
-    if (password.length < 6) return authMessage('Use a password with at least 6 characters.', true);
-    const button = $('signUpBtn');
+  $('signUpBtn').addEventListener('click', () => {
+    $('signupMessage').textContent = '';
+    $('signupMessage').style.color = '';
+    $('signupForm').reset();
+    $('signupDialog').showModal();
+    $('signupStudentName').focus();
+  });
+  $('closeSignupBtn').addEventListener('click', () => $('signupDialog').close());
+  $('signupForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const studentName = $('signupStudentName').value.trim();
+    const email = $('signupEmail').value.trim();
+    const password = $('signupPassword').value;
+    const button = $('submitSignupBtn');
+    const setSignupMessage = (message, isError = false) => {
+      $('signupMessage').textContent = message;
+      $('signupMessage').style.color = isError ? '#a45d4d' : '#7b8675';
+    };
+    if (!studentName) return setSignupMessage('Enter the student name.', true);
+    if (!email || !password) return setSignupMessage('Enter an email address and password.', true);
+    if (password.length < 6) return setSignupMessage('Use a password with at least 6 characters.', true);
     button.disabled = true;
     button.textContent = 'Creating account…';
     try {
@@ -308,18 +322,21 @@ if (!config.supabaseUrl || !config.supabasePublishableKey) {
         email,
         password,
         options: {
-          data: { display_name: email.split('@')[0] },
+          data: { display_name: studentName },
         },
       });
-      if (error) authMessage(error.message, true);
-      else if (data.user?.identities?.length === 0) authMessage('An account with this email already exists. Sign in instead.', true);
-      else if (!data.session) authMessage('Account created. Check your email to confirm it, then return here and sign in.');
-      else authMessage('Account created. You are signed in.');
+      if (error) setSignupMessage(error.message, true);
+      else if (data.user?.identities?.length === 0) setSignupMessage('An account with this email already exists. Close this window and sign in instead.', true);
+      else if (!data.session) setSignupMessage('Account created. Check your email to confirm it, then close this window and sign in.');
+      else {
+        $('signupDialog').close();
+        authMessage('Account created. You are signed in.');
+      }
     } catch (error) {
-      authMessage(error instanceof Error ? error.message : 'Could not reach Supabase. Open this page from the local web address and try again.', true);
+      setSignupMessage(error instanceof Error ? error.message : 'Could not reach Supabase. Open this page from the local web address and try again.', true);
     } finally {
       button.disabled = false;
-      button.textContent = 'Create student account';
+      button.textContent = 'Create account';
     }
   });
   client.auth.onAuthStateChange((_event, session) => { setTimeout(() => { void activateUser(session?.user ?? null); }, 0); });
